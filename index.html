@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology 2 Final Reviewer</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --primary-hover: #34495e;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --bg-color: #ecf0f1;
+            --text-color: #2c3e50;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .reviewer-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        #progress {
+            text-align: center;
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        #question {
+            font-size: 1.25rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        #choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            background-color: #f9f9f9;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+            line-height: 1.4;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: #3498db;
+            background-color: #ebf5fb;
+        }
+
+        .choice-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .choice-btn.correct {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+            opacity: 1 !important;
+        }
+
+        .choice-btn.wrong {
+            background-color: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        #feedback-container {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #fdf2e9; 
+            border-left: 6px solid #e67e22;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        #feedback-text {
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+
+        .rationale-box p {
+            margin-top: 8px;
+            line-height: 1.5;
+            font-size: 1.05rem;
+        }
+
+        #next-btn, #restart-btn {
+            margin-top: 25px;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: white;
+            background-color: #3498db;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #next-btn:hover, #restart-btn:hover {
+            background-color: #2980b9;
+        }
+
+        #completion-container {
+            text-align: center;
+        }
+
+        #completion-container h2 {
+            color: var(--success-color);
+            margin-bottom: 15px;
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="reviewer-container">
+        <h1>Biology 2 Reviewer</h1>
+        
+        <div id="progress">Loading questions...</div>
+        
+        <div id="question-container" class="hide">
+            <h2 id="question">Question text goes here</h2>
+            <div id="choices-container">
+                <!-- Choice buttons injected here -->
+            </div>
+        </div>
+
+        <div id="feedback-container" class="hide">
+            <h3 id="feedback-text"></h3>
+            <div class="rationale-box">
+                <strong>Rationale:</strong>
+                <p id="rationale-text"></p>
+            </div>
+        </div>
+
+        <button id="next-btn" class="hide">Next Question ➔</button>
+
+        <div id="completion-container" class="hide">
+            <h2>Review Completed! 🎉</h2>
+            <p>You have finished all the questions.</p>
+            <button id="restart-btn">Restart Reviewer</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const questionsData =[
+          {
+            "question": "A thermostat keeps a room at a steady 24°C by turning the heater on when the temperature drops and off when it rises. Which biological concept does this best represent?",
+            "choices":[
+              { "text": "Homeostasis", "isCorrect": true, "rationale": "Homeostasis is the process by which biological systems maintain stability and a constant internal environment despite external changes, much like a thermostat." },
+              { "text": "Acclimatization", "isCorrect": false, "rationale": "Acclimatization is a gradual long-term physiological adjustment to a new environment, not a rapid on/off regulatory cycle." },
+              { "text": "Metabolism", "isCorrect": false, "rationale": "Metabolism refers to the chemical reactions that provide energy, not the regulatory mechanism controlling the baseline state." },
+              { "text": "Osmoregulation", "isCorrect": false, "rationale": "Osmoregulation strictly refers to the balance of water and salt concentrations, not general environmental or temperature control." }
+            ]
+          },
+          {
+            "question": "A soccer player sprains her ankle but immediately kicks the ball away before she registers the pain. Which part of the nervous system is responsible for her foot moving before her brain consciously felt anything?",
+            "choices":[
+              { "text": "The spinal cord executing a localized reflex arc", "isCorrect": true, "rationale": "A reflex arc allows nerve impulses to bypass the brain and be processed in the spinal cord, causing an immediate involuntary response." },
+              { "text": "The motor cortex sending rapid cerebral impulses", "isCorrect": false, "rationale": "The motor cortex is part of the brain; relying on it would mean the player would consciously feel the pain before acting." },
+              { "text": "The peripheral nerves sensing deep tissue trauma", "isCorrect": false, "rationale": "Peripheral nerves sense the trauma, but they cannot execute a motor response on their own without the spinal cord's reflex mechanism." },
+              { "text": "The cerebellum coordinating rapid muscle balance", "isCorrect": false, "rationale": "The cerebellum controls fine motor coordination and balance, but it does not control instantaneous involuntary withdrawal reflexes." }
+            ]
+          },
+          {
+            "question": "In a laboratory model of lung capillaries, tracer dye representing oxygen moves from the air sac side into the blood vessel side, while a CO₂ marker moves the opposite way. What principle does this demonstrate?",
+            "choices":[
+              { "text": "Gases diffuse across the membrane down their respective concentration gradients.", "isCorrect": true, "rationale": "This accurately describes passive gas exchange in the alveoli, where molecules naturally move from areas of high concentration to low concentration." },
+              { "text": "Gases actively transport across the tissue using cellular respiratory energy.", "isCorrect": false, "rationale": "Gas exchange in the lungs relies entirely on passive diffusion; it does not require cellular energy (ATP) to actively pump the gases." },
+              { "text": "Gases dissolve in the blood plasma before being expelled by the alveoli.", "isCorrect": false, "rationale": "While gases do dissolve, this option only explains the CO2 leaving, entirely ignoring the simultaneous intake of oxygen shown in the model." },
+              { "text": "Gases move in parallel directions to maximize the efficiency of ventilation.", "isCorrect": false, "rationale": "The gases move in opposite (anti-parallel) directions across the membrane (O2 in, CO2 out), not parallel." }
+            ]
+          },
+          {
+            "question": "A construction worker gets a deep cut on his arm, yet the wound does not immediately become infected because a layer of tissue acts as a physical and chemical barrier. Which organ system provides this first line of defense?",
+            "choices":[
+              { "text": "Integumentary system", "isCorrect": true, "rationale": "The integumentary system consists of the skin, hair, and nails, acting as the primary external physical and chemical barrier against pathogens." },
+              { "text": "Lymphatic system", "isCorrect": false, "rationale": "The lymphatic system is the body's internal immune defense network; it responds after pathogens have already breached the initial physical barrier." },
+              { "text": "Circulatory system", "isCorrect": false, "rationale": "The circulatory system transports white blood cells to a wound, but it is not the external physical barrier itself." },
+              { "text": "Respiratory system", "isCorrect": false, "rationale": "The respiratory system has mucous membranes for defense, but it does not protect external skin wounds on the arm." }
+            ]
+          },
+          {
+            "question": "A region that lost 70% of its forest cover over two decades now records significantly higher atmospheric CO₂ levels compared to a neighboring forested region. What is the most direct biological explanation?",
+            "choices":[
+              { "text": "Deforestation removes the primary photosynthetic structures that absorb atmospheric carbon dioxide.", "isCorrect": true, "rationale": "Trees act as critical carbon sinks. Without plant leaves to absorb CO2 for photosynthesis, the gas accumulates in the atmosphere." },
+              { "text": "Decomposing tree stumps release trapped soil methane which converts into carbon dioxide.", "isCorrect": false, "rationale": "While decomposition releases gases, the massive absence of active photosynthesis is the primary, direct cause of localized CO2 spikes." },
+              { "text": "Loss of canopy cover increases soil temperature, accelerating microbial cellular respiration.", "isCorrect": false, "rationale": "Microbial respiration does increase slightly, but the sheer loss of the forest's carbon-absorbing capacity is the dominant biological factor." },
+              { "text": "Reduced root systems prevent the absorption of atmospheric carbon dioxide into groundwater.", "isCorrect": false, "rationale": "Roots absorb liquid water and dissolved minerals from the soil; they do not pull gaseous carbon dioxide out of the atmosphere." }
+            ]
+          },
+          {
+            "question": "A patient's pancreas does not secrete enough of one hormone, causing blood glucose to remain dangerously elevated after meals. Which hormone is deficient, and what is its normal role?",
+            "choices":[
+              { "text": "Insulin — it facilitates cellular glucose uptake to decrease blood sugar levels.", "isCorrect": true, "rationale": "Insulin is produced by the pancreas and acts as a key, allowing cells to absorb circulating glucose from the bloodstream." },
+              { "text": "Glucagon — it triggers the liver to absorb excess glucose from the blood.", "isCorrect": false, "rationale": "Glucagon is produced by the pancreas, but its function is the exact opposite: it triggers the liver to release stored glucose into the blood." },
+              { "text": "Somatostatin — it inhibits glucose production in the pancreas during digestion.", "isCorrect": false, "rationale": "Somatostatin regulates other hormones, but it is not the primary hormone responsible for directly lowering post-meal blood sugar." },
+              { "text": "Cortisol — it stimulates skeletal muscles to store circulating blood glucose.", "isCorrect": false, "rationale": "Cortisol is a stress hormone released by the adrenal glands, not the pancreas, and it generally raises blood sugar levels." }
+            ]
+          },
+          {
+            "question": "A child born with a condition that severely damages the villi of the small intestine gains very little weight despite eating normally. Why?",
+            "choices":[
+              { "text": "The damaged intestinal lining prevents the efficient absorption of digested nutrients.", "isCorrect": true, "rationale": "Villi are tiny projections that vastly increase the intestine's surface area. Without them, the body simply cannot absorb the nutrients from food." },
+              { "text": "The stomach acid fails to break down complex carbohydrates into simple sugars.", "isCorrect": false, "rationale": "Villi are located in the small intestine, not the stomach. Furthermore, stomach acid primarily breaks down proteins, not carbohydrates." },
+              { "text": "The large intestine is unable to ferment undigested food for caloric energy.", "isCorrect": false, "rationale": "The large intestine primarily absorbs water. The massive failure to gain weight points to a nutrient absorption failure in the small intestine." },
+              { "text": "The pancreatic enzymes are deactivated before they can reach the food bolus.", "isCorrect": false, "rationale": "The condition described specifically damages the physical structures (villi) that absorb nutrients, not the enzymes doing the digesting." }
+            ]
+          },
+          {
+            "question": "During a prolonged drought, a tree's leaves begin to curl and turn yellow even though its branches and trunk appear intact. What best explains this observation?",
+            "choices":[
+              { "text": "Lack of soil water prevents roots from supplying the leaves with resources for photosynthesis.", "isCorrect": true, "rationale": "Water is a mandatory raw material for photosynthesis. Without it, leaves cannot produce energy, lose their green chlorophyll, and curl up to conserve moisture." },
+              { "text": "High temperatures cause the xylem tissues to transport concentrated salt instead of pure water.", "isCorrect": false, "rationale": "While salts can concentrate in dry soil, the primary physiological crisis for the plant is the absolute lack of water for essential chemical reactions." },
+              { "text": "Drought conditions trigger the excessive release of abscisic acid, permanently destroying chloroplasts.", "isCorrect": false, "rationale": "Abscisic acid does trigger stomata to close during droughts, but it doesn't systematically 'destroy' chloroplasts in a permanent manner." },
+              { "text": "The phloem actively drains sugar from the leaves to preserve the trunk and branch cells.", "isCorrect": false, "rationale": "Phloem transports sugar away from leaves, but the yellowing and curling is a direct result of dehydration and halted photosynthesis, not a targeted drainage." }
+            ]
+          },
+          {
+            "question": "Mountain climbers at high altitude where oxygen is scarce notice their hearts beat much faster than at sea level even during light activity. Which best explains this cardiovascular adjustment?",
+            "choices":[
+              { "text": "The heart beats faster to increase blood circulation and compensate for the low atmospheric oxygen.", "isCorrect": true, "rationale": "Because each breath brings in less oxygen at high altitudes, the heart must pump blood faster to ensure tissues still receive the total volume of oxygen they need." },
+              { "text": "The lower atmospheric pressure physically forces the heart muscles to contract at a higher frequency.", "isCorrect": false, "rationale": "External air pressure does not physically compress or dictate the mechanical contraction frequency of the internal heart muscle." },
+              { "text": "The cold mountain air triggers an autonomic nervous response that permanently elevates the resting pulse.", "isCorrect": false, "rationale": "While cold can temporarily raise heart rate, the sustained elevation during climbing is primarily an oxygen-delivery response (hypoxia compensation)." },
+              { "text": "The lungs extract less carbon dioxide, causing the heart to overwork to maintain blood pH levels.", "isCorrect": false, "rationale": "High altitude breathing usually results in exhaling *more* CO2 due to hyperventilation, not less." }
+            ]
+          },
+          {
+            "question": "Two plant seedlings of the same species are grown in identical conditions. Seedling A has numerous fine root hairs; Seedling B's root hairs have been experimentally removed. After one week, which seedling will show faster, healthier growth, and why?",
+            "choices":[
+              { "text": "Seedling A; root hairs drastically increase the surface area available for absorbing water and minerals.", "isCorrect": true, "rationale": "Root hairs are microscopic extensions that drastically expand the root's surface area, maximizing the plant's ability to absorb vital soil nutrients." },
+              { "text": "Seedling B; the absence of root hairs forces the main taproot to dig deeper for nutrients.", "isCorrect": false, "rationale": "A deeper taproot cannot compensate for the massive loss of absorptive surface area provided by thousands of fine root hairs." },
+              { "text": "Seedling A; intact root hairs perform vital photosynthetic processes that supplement the plant's energy.", "isCorrect": false, "rationale": "Root hairs are located underground and do not contain chlorophyll; they cannot perform photosynthesis." },
+              { "text": "Seedling B; removing the fine root hairs prevents toxic soil microbes from infecting the seedling.", "isCorrect": false, "rationale": "While root hairs can be an entry point for microbes, removing them entirely starves the plant of water and minerals, stunting its growth." }
+            ]
+          },
+          {
+            "question": "A mountaineer living at 4,000 m above sea level has a higher red blood cell count than someone living at sea level. Which organ system adaptation drives this, and why?",
+            "choices":[
+              { "text": "The respiratory system responds to lower oxygen by stimulating increased red blood cell production.", "isCorrect": true, "rationale": "The body adapts to prolonged low oxygen (hypoxia) by triggering the production of more red blood cells, increasing the blood's overall oxygen-carrying capacity." },
+              { "text": "The cardiovascular system expands the volume of plasma to carry more dissolved oxygen gas.", "isCorrect": false, "rationale": "Oxygen primarily binds to hemoglobin inside red blood cells; expanding the liquid plasma does not significantly increase oxygen transport." },
+              { "text": "The skeletal system increases the density of bone marrow to store extra oxygen molecules.", "isCorrect": false, "rationale": "Bone marrow produces red blood cells, but it does not act as a storage facility for oxygen gas molecules." },
+              { "text": "The muscular system synthesizes additional myoglobin to replace the function of red blood cells.", "isCorrect": false, "rationale": "Muscles do use myoglobin to store oxygen, but it does not replace red blood cells or circulate in the bloodstream." }
+            ]
+          },
+          {
+            "question": "A person accidentally ingests a small amount of a toxic chemical. Within hours, laboratory tests show the toxin has been filtered from the blood and is concentrated in the urine. Which organ performed this filtration?",
+            "choices":[
+              { "text": "Kidneys", "isCorrect": true, "rationale": "The primary function of the kidneys is to continuously filter waste products, excess water, and circulating toxins from the blood to produce urine." },
+              { "text": "Liver", "isCorrect": false, "rationale": "While the liver neutralizes many toxins, it does not perform the actual filtration of the blood directly into the urine." },
+              { "text": "Pancreas", "isCorrect": false, "rationale": "The pancreas secretes digestive enzymes and blood sugar hormones; it has no role in blood filtration or urine production." },
+              { "text": "Gallbladder", "isCorrect": false, "rationale": "The gallbladder simply stores bile produced by the liver to aid in fat digestion; it does not filter blood." }
+            ]
+          },
+          {
+            "question": "A plant is placed in complete darkness for two weeks. Its leaves become pale yellow, and it stops growing, even though it is regularly watered. What is the most likely explanation?",
+            "choices":[
+              { "text": "Without light, the plant ceases photosynthesis and breaks down its green chlorophyll molecules.", "isCorrect": true, "rationale": "Photosynthesis is light-dependent. Without light, plants cannot synthesize glucose for energy, and they naturally degrade their green chlorophyll." },
+              { "text": "Without light, the roots absorb excess water, leading to the dilution of cellular pigments.", "isCorrect": false, "rationale": "Pigment loss is due to the lack of light stimulation required to maintain chlorophyll, not water dilution." },
+              { "text": "Without light, the stomata remain permanently open and release all the stored glucose.", "isCorrect": false, "rationale": "Stomata release water vapor and oxygen, but they do not release solid glucose molecules into the air." },
+              { "text": "Without light, the plant actively shifts its energy strictly toward underground root expansion.", "isCorrect": false, "rationale": "Without light, the plant stops producing energy entirely. It cannot actively expand its roots without new glucose." }
+            ]
+          },
+          {
+            "question": "After a long hike on a hot day, a hiker's urine becomes dark yellow and much less in volume than normal. Which hormone is responsible for this change, and how does it work?",
+            "choices":[
+              { "text": "Antidiuretic hormone stimulates the kidneys to reabsorb more water back into the bloodstream.", "isCorrect": true, "rationale": "ADH is released when the body is dehydrated, instructing the kidneys to save water. This results in a smaller volume of highly concentrated, dark urine." },
+              { "text": "Aldosterone forces the bladder to absorb remaining water before the urine is finally excreted.", "isCorrect": false, "rationale": "Aldosterone acts on sodium retention in the kidneys, not the bladder. The bladder is just a holding tank and does not absorb water." },
+              { "text": "Insulin signals the renal tubules to filter out excess sodium to conserve body moisture.", "isCorrect": false, "rationale": "Insulin strictly regulates blood sugar levels and has no direct mechanism for conserving body water." },
+              { "text": "Epinephrine constricts the urinary tract, preventing water from leaving the body during stress.", "isCorrect": false, "rationale": "While epinephrine changes blood flow, it is the specific action of ADH on the kidneys that concentrates the urine." }
+            ]
+          },
+          {
+            "question": "Even while sitting still at a desk, the human body maintains a core temperature of about 37°C. Which organ system contributes to heat generation during rest?",
+            "choices":[
+              { "text": "The muscular system generates heat via continuous low-level contractions known as muscle tone.", "isCorrect": true, "rationale": "Even at rest, muscles maintain a baseline state of tension. This continuous cellular respiration generates metabolic heat that warms the body." },
+              { "text": "The integumentary system insulates the body by trapping a layer of warm air near the skin.", "isCorrect": false, "rationale": "Insulation helps retain heat, but it does not *generate* the internal heat required to maintain a 37°C core." },
+              { "text": "The cardiovascular system produces thermal energy through the friction of blood in the arteries.", "isCorrect": false, "rationale": "While friction exists, the amount of heat generated by blood flow is negligible compared to active cellular metabolism in tissues." },
+              { "text": "The digestive system breaks down food molecules which directly radiate heat to the organs.", "isCorrect": false, "rationale": "Digestion produces some heat, but resting skeletal muscle tone is a far larger, continuous contributor to basal thermogenesis." }
+            ]
+          },
+          {
+            "question": "A field recently experienced flash flooding that buried the root zone of all crops in waterlogged soil for two weeks. What outcome would be expected even after the water recedes?",
+            "choices":[
+              { "text": "The plants will die because the flooded soil deprives the root cells of essential oxygen for respiration.", "isCorrect": true, "rationale": "Roots require oxygen to perform cellular respiration, which powers nutrient absorption. Waterlogging suffocates roots, effectively starving the plant." },
+              { "text": "The plants will thrive because the saturated soil ensures an endless supply of water for photosynthesis.", "isCorrect": false, "rationale": "Too much water excludes oxygen from the soil. Without oxygen, the roots rot, and the plant cannot utilize the water." },
+              { "text": "The plants will mutate by rapidly developing specialized aerial roots to absorb nitrogen from the air.", "isCorrect": false, "rationale": "Standard crop plants cannot suddenly mutate complex new physiological structures like aerial roots in a two-week span." },
+              { "text": "The plants will enter a dormant state and stop growing until the excess water fully evaporates.", "isCorrect": false, "rationale": "Most crops are highly sensitive to root anoxia (lack of oxygen) and will die from root rot long before the water evaporates." }
+            ]
+          },
+          {
+            "question": "A biology teacher instructs students to use scissors to cut only the skin of the frog and then use blunt-tipped probes to separate the underlying layers. Why is using a blunt probe important at this stage?",
+            "choices":[
+              { "text": "It prevents accidental puncturing or tearing of the delicate internal organs beneath the muscles.", "isCorrect": true, "rationale": "Blunt probes allow for the gentle mechanical separation of connective tissues without slicing into the specimens you are trying to study." },
+              { "text": "It allows the smooth separation of the epidermal tissue without triggering a chemical reaction.", "isCorrect": false, "rationale": "Dissection tools are made of inert metals; sharp or blunt, they do not trigger chemical reactions." },
+              { "text": "It cleanly slices through the thick layers of cartilage connecting the amphibian's ribcage.", "isCorrect": false, "rationale": "A blunt tool is entirely ineffective at slicing through thick cartilage; sharp tools like scalpels are needed for that." },
+              { "text": "It helps to easily scrape away the protective mucous layer covering the frog's outer skin.", "isCorrect": false, "rationale": "The prompt specifically says the skin has already been cut. The blunt probe is used for internal tissue separation." }
+            ]
+          },
+          {
+            "question": "A city planner notices that a neighborhood lined with mature trees has an average street temperature 4°C lower than a nearby treeless commercial district. Which biological process primarily accounts for this temperature difference?",
+            "choices":[
+              { "text": "The trees provide extensive shade and release cooling water vapor through active transpiration.", "isCorrect": true, "rationale": "Trees block solar radiation physically, and biologically release moisture from leaves. The evaporation of this water absorbs immense amounts of ambient heat." },
+              { "text": "The dark leaves absorb the majority of the solar radiation, removing heat from the environment.", "isCorrect": false, "rationale": "Absorbing radiation makes the leaves themselves warmer. It is the evaporative cooling of transpiration that chills the surrounding air." },
+              { "text": "The tree roots draw up cold underground water which cools the soil surface via conduction.", "isCorrect": false, "rationale": "Roots draw up water, but this water travels up the trunk and leaves via transpiration, not by chilling the topsoil surface." },
+              { "text": "The process of photosynthesis directly consumes environmental heat as an activation energy source.", "isCorrect": false, "rationale": "Photosynthesis is powered by light energy (photons), not by consuming ambient thermal energy (heat) from the air." }
+            ]
+          },
+          {
+            "question": "A person has been starving for several days and develops severe muscle wasting and organ failure despite drinking water. Which physiological process has failed to sustain normal organ function?",
+            "choices":[
+              { "text": "Lack of dietary nutrients forces the body to break down its own functional tissues for cellular energy.", "isCorrect": true, "rationale": "Cells require a constant supply of glucose and amino acids. Without food, the body literally digests its own muscles and organ proteins to survive." },
+              { "text": "Absence of food intake causes the digestive system to release corrosive enzymes into the bloodstream.", "isCorrect": false, "rationale": "Digestive enzymes remain compartmentalized within the digestive tract; they do not leak into the blood to cause muscle wasting." },
+              { "text": "Dehydration from missing water in solid foods causes the major organs to shrink and fail prematurely.", "isCorrect": false, "rationale": "The prompt explicitly states the person is drinking water, eliminating severe dehydration as the primary cause of the tissue wasting." },
+              { "text": "The liver stops filtering the blood, allowing toxic metabolic byproducts to destroy the skeletal muscles.", "isCorrect": false, "rationale": "While the liver becomes stressed during starvation, the muscle wasting is a deliberate energy-scavenging mechanism, not a toxic accident." }
+            ]
+          },
+          {
+            "question": "A researcher studying fertility discovers that a patient's gonads are not producing functional sex cells. Which organ system is directly affected, and what is the consequence?",
+            "choices":[
+              { "text": "The reproductive system fails to generate the gametes required for successful sexual reproduction.", "isCorrect": true, "rationale": "The gonads (testes and ovaries) are the core of the reproductive system, responsible for creating the sperm and eggs (gametes) needed to reproduce." },
+              { "text": "The endocrine system loses its ability to regulate the synthesis of essential growth hormones.", "isCorrect": false, "rationale": "While gonads release hormones, essential growth hormones are regulated by the pituitary gland, not the sex cells." },
+              { "text": "The nervous system cannot transmit the necessary sensory impulses to the reproductive organs.", "isCorrect": false, "rationale": "Nerve transmission issues would cause functional impairment (like erectile dysfunction), but would not stop the biological creation of cells." },
+              { "text": "The excretory system is unable to filter out defective reproductive cells from the bloodstream.", "isCorrect": false, "rationale": "The excretory system filters metabolic waste from blood; reproductive cells do not circulate in the bloodstream to be filtered." }
+            ]
+          },
+          {
+            "question": "A nurse measures four patients' blood pressure. Which reading falls within the normal healthy range for a resting adult?",
+            "choices":[
+              { "text": "120/80 mmHg", "isCorrect": true, "rationale": "120/80 mmHg is universally recognized by medical professionals as the optimal baseline for normal, healthy blood pressure in a resting adult." },
+              { "text": "155/100 mmHg", "isCorrect": false, "rationale": "This reading is significantly elevated and indicates Stage 2 Hypertension, requiring medical management." },
+              { "text": "190/130 mmHg", "isCorrect": false, "rationale": "This is a dangerously high reading indicating a severe hypertensive crisis, presenting an immediate risk of stroke." },
+              { "text": "85/55 mmHg", "isCorrect": false, "rationale": "This reading is unusually low (hypotension) and could cause dizziness, fainting, or inadequate organ perfusion." }
+            ]
+          },
+          {
+            "question": "A child running a 39°C fever begins to sweat profusely. A few minutes later, a thermometer shows their temperature has dropped to 37.5°C. Which mechanism explains this cooling?",
+            "choices":[
+              { "text": "The evaporation of sweat absorbs thermal energy from the skin, effectively cooling the body.", "isCorrect": true, "rationale": "Sweating utilizes the high heat of vaporization of water. As sweat turns into a gas, it pulls heat away from the skin, cooling the blood underneath." },
+              { "text": "The production of sweat dilutes the warm blood circulating near the surface of the skin.", "isCorrect": false, "rationale": "Sweating actually concentrates the blood slightly by removing water from the plasma; it does not dilute it." },
+              { "text": "The liquid sweat acts as a physical barrier that reflects ambient heat away from the body.", "isCorrect": false, "rationale": "Liquid on the skin does not reflect heat. The cooling occurs entirely through the phase change from liquid to gas (evaporation)." },
+              { "text": "The sweat glands actively pump heat molecules out of the surrounding subdermal tissues.", "isCorrect": false, "rationale": "Heat is energy, not a physical molecule. Glands pump fluid, and the physics of evaporation dissipates the thermal energy." }
+            ]
+          },
+          {
+            "question": "Two students are pressing plant specimens. Student A places specimens between dry newspaper layers inside a well-ventilated wooden press. Student B places specimens in sealed plastic bags with moist paper towels. After two weeks, whose specimens will be better preserved, and why?",
+            "choices":[
+              { "text": "Student A's method safely removes internal plant moisture, preventing harmful fungal mold and tissue decay.", "isCorrect": true, "rationale": "Plant preservation requires rapid desiccation (drying) to halt cellular breakdown and prevent decomposing organisms from destroying the tissue." },
+              { "text": "Student B's method traps the necessary moisture, allowing the plant cells to remain alive and intact.", "isCorrect": false, "rationale": "Cut plants cannot remain alive for weeks in a dark bag. The trapped moisture will simply serve as a breeding ground for rapid rot." },
+              { "text": "Student A's method exposes the specimens to oxygen, which enhances the preservation of green pigments.", "isCorrect": false, "rationale": "Oxygen actually degrades plant pigments over time (oxidation). The success of the method is based purely on moisture removal, not oxygen exposure." },
+              { "text": "Student B's method creates a sterile vacuum seal that completely halts the cellular degradation process.", "isCorrect": false, "rationale": "Placing a plant in a standard plastic bag does not create a sterile vacuum; it creates a humid greenhouse perfect for bacterial breakdown." }
+            ]
+          },
+          {
+            "question": "A nursery worker transplants a large shrub by digging it out, inadvertently slicing off most of its fine feeder roots. The worker replants it and waters it daily. Despite adequate watering, the shrub wilts badly for weeks. What is the biological reason?",
+            "choices":[
+              { "text": "The loss of fine feeder roots drastically reduces the surface area available for absorbing soil water.", "isCorrect": true, "rationale": "Thick woody roots anchor the plant, but microscopic root hairs on fine feeder roots are responsible for almost all water uptake. Without them, the plant dehydrates." },
+              { "text": "The severed roots release stress chemicals that actively block the stem's vascular transport system.", "isCorrect": false, "rationale": "While stress chemicals exist, the profound wilting is a physical supply issue—there are simply no structures left to drink the water." },
+              { "text": "The physical trauma of transplanting immediately stops all photosynthetic activity in the canopy.", "isCorrect": false, "rationale": "Photosynthesis relies on water. The photosynthetic failure is a secondary symptom of the profound dehydration, not the immediate cause of the wilt." },
+              { "text": "The excess water applied after planting drowns the remaining roots, preventing cellular respiration.", "isCorrect": false, "rationale": "While possible long-term, the immediate and severe wilting of a newly dug plant is due to the physical amputation of its drinking roots." }
+            ]
+          },
+          {
+            "question": "A neuroscientist is studying how voluntary movement is initiated. She finds that a signal originates in the brain, travels down the spinal cord, reaches the motor nerves, and finally triggers muscle fiber contraction. What does this sequence illustrate?",
+            "choices":[
+              { "text": "The deliberate coordination between the nervous and muscular systems to execute a voluntary action.", "isCorrect": true, "rationale": "Voluntary movement requires the nervous system to consciously process intent and send electrical signals, which the muscular system executes." },
+              { "text": "The automatic execution of a localized reflex arc bypassing the central brain processing centers.", "isCorrect": false, "rationale": "The prompt explicitly states the signal 'originates in the brain,' meaning it is a conscious, voluntary action, not a localized reflex." },
+              { "text": "The endocrine system's slow release of targeted neurotransmitters to stimulate skeletal muscles.", "isCorrect": false, "rationale": "The scenario describes rapid electrical signaling via motor nerves, not the slow, blood-borne hormone release of the endocrine system." },
+              { "text": "The cardiovascular system's rapid delivery of highly oxygenated blood to trigger muscle spasms.", "isCorrect": false, "rationale": "The cardiovascular system delivers blood for energy, but the actual trigger for contraction is the electrical impulse from the nervous system." }
+            ]
+          },
+          {
+            "question": "After sprinting 400 meters, a runner bends over and breathes very rapidly for several minutes even after stopping. Why does the body continue to demand elevated breathing rates after exercise ends?",
+            "choices":[
+              { "text": "The elevated breathing rate brings in oxygen to process lactic acid and expel excess carbon dioxide.", "isCorrect": true, "rationale": "Intense sprints rely on anaerobic respiration, building up lactic acid. Post-exercise heavy breathing repays this 'oxygen debt' and clears the blood of CO2." },
+              { "text": "The rapid respiration actively cools down the core body temperature generated by the sprinting muscles.", "isCorrect": false, "rationale": "While panting cools dogs, humans rely primarily on the evaporation of sweat to cool their core temperature, not heavy breathing." },
+              { "text": "The lungs overcompensate to store extra oxygen in the alveoli for future high-intensity exercises.", "isCorrect": false, "rationale": "Lungs cannot physically store oxygen gas for future use. Breathing normalizes as soon as the immediate chemical balance is restored." },
+              { "text": "The diaphragm continues to spasm due to the sudden depletion of essential muscular electrolytes.", "isCorrect": false, "rationale": "Heavy breathing is a controlled, regulatory response managed by the brain stem, not an involuntary muscle spasm caused by electrolyte loss." }
+            ]
+          },
+          {
+            "question": "A patient takes a medication that blocks platelet aggregation. When the patient gets a minor cut, the wound bleeds much longer than normal. Which organ system coordination has been disrupted?",
+            "choices":[
+              { "text": "The critical interaction between platelets and plasma proteins required to form a solid blood clot.", "isCorrect": true, "rationale": "Platelets form a physical plug to stop bleeding. A medication that stops them from clumping directly disrupts this essential cardiovascular defense." },
+              { "text": "The muscular contraction of the damaged blood vessels that typically restricts the local blood flow.", "isCorrect": false, "rationale": "Vessel constriction does occur, but the medication described specifically targets the platelets' ability to plug the hole, not the muscle wall." },
+              { "text": "The production of specialized white blood cells that normally surround and seal off open wounds.", "isCorrect": false, "rationale": "White blood cells fight infection; they are not the primary structural cells that physically seal severed blood vessels." },
+              { "text": "The rapid delivery of localized nerve signals that typically instruct the skin cells to regenerate.", "isCorrect": false, "rationale": "Skin cell regeneration takes days or weeks. Blood clotting is an immediate chemical and physical reaction within the plasma." }
+            ]
+          },
+          {
+            "question": "A new mother notices that whenever her baby begins to suckle, milk flows within seconds. Medical literature explains this happens because suckling stimulates the nervous system, which prompts the pituitary to release oxytocin, causing smooth muscle around milk glands to contract. What does this event illustrate?",
+            "choices":[
+              { "text": "The integration of nervous sensory signals and endocrine hormone release to stimulate smooth muscle.", "isCorrect": true, "rationale": "This is a perfect example of a neuroendocrine reflex: nerves detect the physical stimulus, the endocrine system releases a hormone, and muscles contract." },
+              { "text": "The autonomous capability of the reproductive system to function completely independent of the brain.", "isCorrect": false, "rationale": "The scenario explicitly involves the pituitary gland, which is located in the brain, proving it is highly dependent on central nervous processing." },
+              { "text": "The activation of a localized spinal reflex arc that directly triggers the contraction of the mammary glands.", "isCorrect": false, "rationale": "A spinal reflex arc bypasses the brain entirely. This pathway travels all the way to the pituitary gland in the skull, making it much more complex." },
+              { "text": "The homeostatic mechanism of the circulatory system rapidly adjusting localized blood pressure levels.", "isCorrect": false, "rationale": "While the circulatory system transports the oxytocin, the actual trigger and mechanical action belong to the nervous, endocrine, and muscular systems." }
+            ]
+          },
+          {
+            "question": "During labor, uterine contractions cause the cervix to stretch, which signals the brain to release more oxytocin, which causes stronger contractions, which stretch the cervix further — and so on until birth. What type of biological control mechanism is this?",
+            "choices":[
+              { "text": "Positive feedback: the biological response continuously amplifies the initial stimulus until the cycle concludes.", "isCorrect": true, "rationale": "In positive feedback, a stimulus causes a response that increases the original stimulus. This intense loop continues until the culminating event (birth) ends it." },
+              { "text": "Negative feedback: the biological response counteracts the initial stimulus to quickly restore physical homeostasis.", "isCorrect": false, "rationale": "Negative feedback dampens or stops a change. Here, the contractions are escalating and getting stronger, pushing the body temporarily out of balance." },
+              { "text": "Autonomic reflex: the involuntary nervous system bypasses the brain to rapidly accelerate smooth muscle action.", "isCorrect": false, "rationale": "This loop heavily involves the brain (hypothalamus/pituitary releasing oxytocin), so it is a full neuroendocrine loop, not a simple bypass reflex." },
+              { "text": "Hormonal cascade: the pituitary gland exhausts its supply of oxytocin to forcefully induce the final delivery.", "isCorrect": false, "rationale": "The cycle stops because the baby is delivered (removing the stretching stimulus), not because the pituitary 'runs out' of the hormone." }
+            ]
+          },
+          {
+            "question": "A student argues that Biology 2 is irrelevant because most of its content is about 'just plants and animals.' How would a biology teacher best counter this argument?",
+            "choices":[
+              { "text": "It provides foundational knowledge on life processes and ecological interactions essential for health and medicine.", "isCorrect": true, "rationale": "The biological mechanisms studied in plants and animals are universally applicable and provide the foundations for human medicine, agriculture, and conservation." },
+              { "text": "It focuses exclusively on the mathematical modeling and statistical analysis required for ecological research.", "isCorrect": false, "rationale": "While data is used in biology, the core relevance lies in the conceptual understanding of living systems, not exclusive mathematical modeling." },
+              { "text": "It primarily explores the historical timeline of scientific discoveries related to cellular biology and genetics.", "isCorrect": false, "rationale": "History is a minor component. The true relevance is understanding the modern mechanics of life that impact everyday decisions and survival." },
+              { "text": "It ensures students memorize the extensive taxonomy required to classify rare plant and animal species.", "isCorrect": false, "rationale": "Memorizing taxonomy is not the primary purpose. Understanding how living things function and interact is what makes biology deeply relevant." }
+            ]
+          }
+        ];
+
+        // --- LOGIC ---
+        const questionElement = document.getElementById('question');
+        const choicesElement = document.getElementById('choices-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const rationaleText = document.getElementById('rationale-text');
+        const nextButton = document.getElementById('next-btn');
+        const progressElement = document.getElementById('progress');
+        const questionContainer = document.getElementById('question-container');
+        const completionContainer = document.getElementById('completion-container');
+        const restartButton = document.getElementById('restart-btn');
+
+        let questions =[];
+        let currentQuestionIndex = 0;
+        let hasAnsweredCorrectly = false;
+
+        function startReviewer() {
+            // Shuffle questions
+            questions = shuffleArray([...questionsData]);
+            currentQuestionIndex = 0;
+            
+            completionContainer.classList.add('hide');
+            questionContainer.classList.remove('hide');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            questionElement.innerText = currentQuestion.question;
+            progressElement.innerText = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+
+            // Shuffle choices
+            const shuffledChoices = shuffleArray([...currentQuestion.choices]);
+
+            shuffledChoices.forEach(choice => {
+                const button = document.createElement('button');
+                button.innerText = choice.text;
+                button.classList.add('choice-btn');
+                button.addEventListener('click', () => selectAnswer(choice, button));
+                choicesElement.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.classList.add('hide');
+            feedbackContainer.classList.add('hide');
+            choicesElement.innerHTML = '';
+            hasAnsweredCorrectly = false;
+        }
+
+        function selectAnswer(choice, button) {
+            if (hasAnsweredCorrectly) return; // Prevent changing answers once correct
+
+            // Reveal feedback container and rationale
+            feedbackContainer.classList.remove('hide');
+            rationaleText.innerText = choice.rationale;
+
+            if (choice.isCorrect) {
+                button.classList.add('correct');
+                feedbackText.innerText = "✅ Correct!";
+                feedbackText.style.color = "var(--success-color)";
+                hasAnsweredCorrectly = true;
+                
+                // Allow progression to next question
+                nextButton.classList.remove('hide');
+
+                // Disable all buttons once correct answer is found
+                Array.from(choicesElement.children).forEach(btn => {
+                    btn.disabled = true;
+                });
+            } else {
+                // Mark wrong, show rationale, let them try again
+                button.classList.add('wrong');
+                button.disabled = true; 
+                feedbackText.innerText = "❌ Incorrect.";
+                feedbackText.style.color = "var(--danger-color)";
+            }
+        }
+
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                questionContainer.classList.add('hide');
+                feedbackContainer.classList.add('hide');
+                nextButton.classList.add('hide');
+                progressElement.innerText = "Review Completed";
+                completionContainer.classList.remove('hide');
+            }
+        });
+
+        restartButton.addEventListener('click', startReviewer);
+
+        // Fisher-Yates Shuffle
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize App
+        startReviewer();
+    </script>
+</body>
+</html>
